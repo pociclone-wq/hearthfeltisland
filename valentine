@@ -1,0 +1,245 @@
+-- [[ HEARTFELT ISLAND - VALENTINE EDITION FINAL FIX ]] --
+
+local CoreGui = game:GetService("CoreGui")
+local IsRunning = false 
+local ManualRunning = false
+
+-- Net Objects
+local Net = game:GetService("ReplicatedStorage"):WaitForChild("Packages"):WaitForChild("_Index"):WaitForChild("sleitnick_net@0.2.0"):WaitForChild("net")
+local RF_Charge = Net:WaitForChild("RF/ChargeFishingRod")
+local RF_Start = Net:WaitForChild("RF/RequestFishingMinigameStarted")
+local RF_Catch = Net:WaitForChild("RF/CatchFishCompleted")
+
+-- 1. SETUP UTAMA
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "HeartfeltValentineUI"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- 2. ICON (ASLI)
+local IconButton = Instance.new("TextButton")
+IconButton.Name = "HeartfeltIcon"
+IconButton.Parent = ScreenGui
+IconButton.BackgroundColor3 = Color3.fromRGB(255, 105, 180) 
+IconButton.Position = UDim2.new(0, 15, 0.5, -22)
+IconButton.Size = UDim2.new(0, 45, 0, 45)
+IconButton.Text = "♡"
+IconButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+IconButton.TextSize = 30
+IconButton.Active = true
+IconButton.Draggable = true
+local IconCorner = Instance.new("UICorner", IconButton)
+IconCorner.CornerRadius = UDim.new(0, 10)
+
+-- 3. MENU UTAMA (ASLI)
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "HeartfeltMain"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(255, 245, 248) 
+MainFrame.BackgroundTransparency = 0.2 
+MainFrame.Position = UDim2.new(0.5, -110, 0.5, -75)
+MainFrame.Size = UDim2.new(0, 220, 0, 200) 
+MainFrame.Visible = false 
+MainFrame.Active = true
+MainFrame.Draggable = true
+local MainCorner = Instance.new("UICorner", MainFrame)
+MainCorner.CornerRadius = UDim.new(0, 12)
+
+-- Header Menu (ASLI)
+local Header = Instance.new("Frame", MainFrame)
+Header.Size = UDim2.new(1, 0, 0, 35)
+Header.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+local HeaderCorner = Instance.new("UICorner", Header)
+HeaderCorner.CornerRadius = UDim.new(0, 12)
+
+local Title = Instance.new("TextLabel", Header)
+Title.Size = UDim2.new(0.6, 0, 1, 0)
+Title.Position = UDim2.new(0.05, 0, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Heartfelt Island ♡" 
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 15
+Title.Font = Enum.Font.GothamBold
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- 4. TOMBOL NAVIGASI (KEMBALI KE POSISI ASLI ANDA)
+local HideBtn = Instance.new("TextButton", Header)
+HideBtn.Position = UDim2.new(0.70, 0, 0.15, 0) 
+HideBtn.Size = UDim2.new(0, 25, 0, 25) 
+HideBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+HideBtn.BackgroundTransparency = 0.4
+HideBtn.Text = "-"
+HideBtn.TextColor3 = Color3.fromRGB(255, 105, 180)
+HideBtn.TextSize = 18
+HideBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", HideBtn).CornerRadius = UDim.new(0, 6)
+
+local CloseBtn = Instance.new("TextButton", Header)
+CloseBtn.Position = UDim2.new(0.84, 0, 0.15, 0) 
+CloseBtn.Size = UDim2.new(0, 25, 0, 25) 
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.BackgroundTransparency = 0.4
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 105, 180)
+CloseBtn.TextSize = 16
+CloseBtn.Font = Enum.Font.GothamBold
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+
+-- STORE, SELL, CHARM
+local function createTp(txt, x, cf)
+    local b = Instance.new("TextButton", MainFrame)
+    b.Size = UDim2.new(0, 62, 0, 25)
+    b.Position = UDim2.new(0, x, 0, 42)
+    b.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+    b.BackgroundTransparency = 0.4 
+    b.Text = txt
+    b.TextSize = 8
+    b.TextColor3 = Color3.new(1,1,1)
+    b.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+    b.MouseButton1Click:Connect(function() game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = cf end)
+end
+
+createTp("STORE", 10, CFrame.new(993.4823, 9.96749592, 2710.92407))
+createTp("SELL FISH", 79, CFrame.new(992.893127, 10.2631702, 2728.34619))
+createTp("CHARM", 148, CFrame.new(1030.71704, 9.82005215, 2727.89575))
+
+-- INPUT
+local TimeInput = Instance.new("TextBox", MainFrame)
+TimeInput.Position = UDim2.new(0.1, 0, 0.38, 0)
+TimeInput.Size = UDim2.new(0.8, 0, 0, 25)
+TimeInput.Text = "10"
+TimeInput.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+TimeInput.BackgroundTransparency = 0.6
+TimeInput.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner", TimeInput)
+
+local TimerLabel = Instance.new("TextLabel", MainFrame)
+TimerLabel.Position = UDim2.new(0, 0, 0.52, 0)
+TimerLabel.Size = UDim2.new(1, 0, 0, 20)
+TimerLabel.BackgroundTransparency = 1
+TimerLabel.Text = "Waktu Mundur: --"
+TimerLabel.TextColor3 = Color3.fromRGB(255, 105, 180)
+
+-- [[ TOMBOL BAWAH - GAYA STORE & JEDA ]] --
+local function styleBtn(b)
+    b.BackgroundColor3 = Color3.fromRGB(255, 105, 180)
+    b.BackgroundTransparency = 0.4
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 8
+    b.Font = Enum.Font.GothamBold
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
+end
+
+local StartBtn = Instance.new("TextButton", MainFrame)
+StartBtn.Size = UDim2.new(0.38, 0, 0, 28)
+StartBtn.Position = UDim2.new(0.1, 0, 0.65, 0)
+StartBtn.Text = "AUTO"
+styleBtn(StartBtn)
+
+local ManualBtn = Instance.new("TextButton", MainFrame)
+ManualBtn.Size = UDim2.new(0.38, 0, 0, 28)
+ManualBtn.Position = UDim2.new(0.52, 0, 0.65, 0)
+ManualBtn.Text = "( 2 NOTIF )"
+styleBtn(ManualBtn)
+
+local StopBtn = Instance.new("TextButton", MainFrame)
+StopBtn.Size = UDim2.new(0.8, 0, 0, 28)
+StopBtn.Position = UDim2.new(0.1, 0, 0.82, 0)
+StopBtn.Text = "STOP ALL"
+styleBtn(StopBtn)
+
+-- [[ LOGIKA ]] --
+
+local function resetAll()
+    IsRunning = false
+    ManualRunning = false
+    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RF/UpdateAutoFishingState"]:InvokeServer(false)
+    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RE/UnequipToolFromHotbar"]:FireServer()
+    TimerLabel.Text = "Waktu Mundur: --"
+    StartBtn.BackgroundTransparency = 0.4
+    ManualBtn.BackgroundTransparency = 0.4
+end
+
+IconButton.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+HideBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+CloseBtn.MouseButton1Click:Connect(function() resetAll() ScreenGui:Destroy() end)
+StopBtn.MouseButton1Click:Connect(resetAll)
+
+local coords = {
+    CFrame.new(1112.8501, 4.84564686, 2718.8833, -0.151292577, 2.25456205e-08, -0.988489032, -2.72599365e-08, 1, 2.69804179e-08, 0.988489032, 3.10280832e-08, -0.151292577),
+    CFrame.new(1030.10547, 7.15932941, 2805.59961, 0.422170699, -2.15268496e-08, -0.906516373, 1.21622501e-09, 1, -2.31803821e-08, 0.906516373, 8.68354988e-09, 0.422170699),
+    CFrame.new(1106.82166, 3.76689053, 2846.32495, 0.999952912, 8.56451692e-08, 0.00970225316, -8.51311128e-08, 1, -5.33961853e-08, -0.00970225316, 5.25677102e-08, 0.999952912),
+    CFrame.new(1230.78149, 6.76550388, 2792.48438, 0.53462702, 4.00963778e-08, 0.845088124, -4.09698622e-08, 1, -2.15276739e-08, -0.845088124, -2.31138699e-08, 0.53462702),
+    CFrame.new(1289.10095, 3.76759052, 2743.82959, 0.940185487, -4.30498481e-08, -0.340662897, 4.7293085e-08, 1, 4.15198098e-09, 0.340662897, -2.00146317e-08, 0.940185487),
+    CFrame.new(1220.22632, 8.2466011, 2632.96875, -0.818424881, 1.65948197e-08, 0.574613512, -1.68544094e-08, 1, -5.28857882e-08, -0.574613512, -5.29678168e-08, -0.818424881),
+    CFrame.new(1043.70032, 3.766891, 2648.15381, -0.30873248, -4.59097613e-08, -0.951148927, 5.78960204e-08, 1, -6.70600997e-08, 0.951148927, -7.57713678e-08, -0.30873248),
+    CFrame.new(1327.88867, 6.76572752, 2704.57837, -0.839894652, 4.93275394e-08, -0.542749465, 1.86548537e-08, 1, 6.2016511e-08, 0.542749465, 4.19624229e-08, -0.839894652)
+}
+
+ManualBtn.MouseButton1Click:Connect(function()
+    if ManualRunning then resetAll() else
+        resetAll()
+        ManualRunning = true
+        ManualBtn.BackgroundTransparency = 0
+        task.spawn(function()
+            while ManualRunning do
+                for _, pos in pairs(coords) do
+                    if not ManualRunning then break end
+                    task.wait(2)
+                    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RE/EquipToolFromHotbar"]:FireServer(1)
+                    task.wait(0.5)
+                    local endTime = tick() + (tonumber(TimeInput.Text) or 10)
+                    task.spawn(function()
+                        while ManualRunning and tick() < endTime do
+                            pcall(function()
+                                RF_Charge:InvokeServer(nil, nil, tick())
+                                local j = math.random(770, 840) / 1000
+                                task.wait(j)
+                                RF_Start:InvokeServer(-1.233, j, tick())
+                                task.wait(0.05) RF_Catch:InvokeServer()
+                                task.wait(0.05) RF_Catch:InvokeServer()
+                            end)
+                            task.wait(0.1)
+                        end
+                    end)
+                    for i = (tonumber(TimeInput.Text) or 10), 1, -1 do
+                        if not ManualRunning then break end
+                        TimerLabel.Text = "Waktu Mundur: "..i.."s"
+                        task.wait(1)
+                    end
+                    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = pos
+                end
+            end
+        end)
+    end
+end)
+
+StartBtn.MouseButton1Click:Connect(function()
+    if IsRunning then resetAll() else
+        resetAll()
+        IsRunning = true
+        StartBtn.BackgroundTransparency = 0
+        task.spawn(function()
+            while IsRunning do
+                for _, pos in pairs(coords) do
+                    if not IsRunning then break end
+                    task.wait(2)
+                    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RE/EquipToolFromHotbar"]:FireServer(1)
+                    task.wait(0.5)
+                    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RF/UpdateAutoFishingState"]:InvokeServer(true)
+                    for i = (tonumber(TimeInput.Text) or 10), 1, -1 do
+                        if not IsRunning then break end
+                        TimerLabel.Text = "Waktu Mundur: "..i.."s"
+                        task.wait(1)
+                    end
+                    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RF/UpdateAutoFishingState"]:InvokeServer(false)
+                    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RF/CancelFishingInputs"]:InvokeServer(true)
+                    task.wait(2)
+                    game:GetService("ReplicatedStorage").Packages._Index["sleitnick_net@0.2.0"].net["RE/UnequipToolFromHotbar"]:FireServer()
+                    game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = pos
+                end
+            end
+        end)
+    end
+end)
